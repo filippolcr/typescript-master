@@ -17,7 +17,7 @@ docs/LESSON_GUIDE.md          # the format every lesson follows
 
 | Command | Action |
 | --- | --- |
-| `npm install` | Install dependencies (Node 22.18+) |
+| `npm install` | Install dependencies (Node 24 LTS, or 22.23.4+) |
 | `npm run dev` | Start the site at `localhost:4321` |
 | `npm run build` | Build the static site into `dist/` |
 | `npm run check` | Type-check the site, the exercise solutions and the curriculum |
