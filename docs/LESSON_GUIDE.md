@@ -10,7 +10,9 @@ npm run next-lesson
 ```
 
 prints the first curriculum entry in `src/data/curriculum.ts` that has no lesson file yet. Lessons are
-published strictly in order. Never skip one, and never change the curriculum numbering in a lesson PR.
+written strictly in order. If earlier lesson PRs are still open (not merged), pass their numbers so they are
+skipped, e.g. `npm run next-lesson -- --skip 4,5`. Each lesson PR branches from `main`, so PRs can be merged
+in any order. Never change the curriculum numbering in a lesson PR.
 
 ## Files
 

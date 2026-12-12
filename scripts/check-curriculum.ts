@@ -40,11 +40,12 @@ for (const file of files) {
   if (!existsSync(join(exerciseDir, 'exercise.ts'))) errors.push(`${file}: missing ${exerciseDir}/exercise.ts`);
 }
 
-// Lessons must be published in order, with no gaps.
-const publishedNumbers = files.map((f) => byId.get(f.replace(/\.md$/, ''))?.number).filter((n) => n !== undefined).sort((a, b) => a - b);
-publishedNumbers.forEach((n, i) => {
-  if (n !== i + 1) errors.push(`Lessons must be published in order: lesson ${i + 1} is missing but ${n} exists`);
-});
+// Lessons are written in order, but each one is its own PR off main, so a later
+// lesson may be merged before an earlier one. Gaps are reported, not fatal.
+const publishedNumbers = new Set(files.map((f) => byId.get(f.replace(/\.md$/, ''))?.number));
+const highest = Math.max(0, ...[...publishedNumbers].filter((n) => n !== undefined));
+const gaps = allLessons.filter((l) => l.number < highest && !publishedNumbers.has(l.number));
+if (gaps.length > 0) console.warn(`! Not merged yet: ${gaps.map((l) => `#${l.number} ${l.slug}`).join(', ')}`);
 
 if (errors.length > 0) {
   console.error(errors.map((e) => `✗ ${e}`).join('\n'));
