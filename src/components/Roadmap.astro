@@ -1,0 +1,41 @@
+---
+import { getRoadmap, lessonHref } from '../lib/lessons';
+
+const roadmap = await getRoadmap();
+---
+
+<div class="roadmap">
+  {
+    roadmap.map((module, i) => (
+      <section class="module card">
+        <div class="module-head">
+          <h2>
+            <span class="muted">Module {i + 1}.</span> {module.title}
+          </h2>
+          <span class="badge">{module.level}</span>
+        </div>
+        <p class="muted">{module.description}</p>
+        <ol>
+          {module.lessons.map((l) => (
+            <li value={l.number} class={l.published ? 'published' : 'upcoming'}>
+              {l.published ? <a href={lessonHref(l.id)}>{l.title}</a> : <span>{l.title}</span>}
+              {l.published && <span class="badge done">ready</span>}
+              <div class="goal muted">{l.goal}</div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .roadmap { display: grid; gap: 1.25rem; }
+  .module-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .module h2 { margin: 0; font-size: 1.3rem; }
+  ol { padding-left: 1.6rem; margin: .5rem 0 0; }
+  li { margin: .55rem 0; }
+  li.upcoming > span { color: var(--muted); }
+  li .badge { margin-left: .5rem; }
+  .goal { font-size: .9rem; }
+</style>

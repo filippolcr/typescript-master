@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPublishedLessons, lessonHref } from '../../lib/lessons';
+import { curriculum } from '../../data/curriculum';
+
+const lessons = await getPublishedLessons();
+const moduleTitle = new Map<string, string>(curriculum.map((m) => [m.id, m.title]));
+---
+
+<Base title="Lessons">
+  <div class="prose">
+    <h1>Lessons</h1>
+    <p class="lead">Every lesson published so far, in order.</p>
+    {lessons.length === 0 && <p>No lessons yet. The first one arrives tomorrow morning.</p>}
+    <ul class="list">
+      {
+        lessons.map((l) => (
+          <li class="card">
+            <div class="meta muted">
+              Lesson {l.data.number} · {moduleTitle.get(l.data.module)} · {l.data.duration} min
+            </div>
+            <a href={lessonHref(l.id)}><strong>{l.data.title}</strong></a>
+            <p class="muted">{l.data.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .list { list-style: none; padding: 0; display: grid; gap: .9rem; }
+  .list p { margin: .3rem 0 0; }
+  .meta { font-size: .85rem; }
+</style>

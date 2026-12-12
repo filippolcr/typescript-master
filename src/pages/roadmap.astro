@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Roadmap from '../components/Roadmap.astro';
+import { totalLessons } from '../lib/lessons';
+import { curriculum } from '../data/curriculum';
+---
+
+<Base title="Roadmap" description="The full TypeScript Mastery curriculum.">
+  <div class="prose">
+    <h1>Roadmap</h1>
+    <p class="lead">
+      {totalLessons} lessons across {curriculum.length} modules, from your first compile to building
+      type-level parsers. Lessons unlock one per day, in order.
+    </p>
+  </div>
+  <Roadmap />
+</Base>
