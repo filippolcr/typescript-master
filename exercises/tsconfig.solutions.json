@@ -1,0 +1,5 @@
+{
+  // Used by `npm run check:exercises`: every solution must type-check.
+  "extends": "./tsconfig.json",
+  "include": ["_lib/**/*.ts", "*/solution.ts"]
+}

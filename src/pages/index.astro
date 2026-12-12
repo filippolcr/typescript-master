@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPublishedLessons, lessonHref, totalLessons } from '../lib/lessons';
+import { allLessons, lessonId } from '../data/curriculum';
+
+const published = await getPublishedLessons();
+const latest = published.at(-1);
+const publishedIds = new Set(published.map((l) => l.id));
+const next = allLessons.find((l) => !publishedIds.has(lessonId(l)));
+const pct = Math.round((published.length / totalLessons) * 100);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Base title="TypeScript Mastery">
+  <section class="hero prose">
+    <h1>From first types to type-level wizardry.</h1>
+    <p class="lead">
+      A structured path to TypeScript expertise. Every morning a new lesson lands, with a clear
+      explanation, a hands-on tutorial, worked examples and exercises with solutions.
+    </p>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h3>Progress</h3>
+      <p><strong>{published.length}</strong> of {totalLessons} lessons published</p>
+      <div class="progress"><div style={`width:${pct}%`}></div></div>
+    </div>
+    {
+      latest && (
+        <div class="card">
+          <h3>Latest lesson</h3>
+          <p>
+            <span class="muted">#{latest.data.number}</span>{' '}
+            <a href={lessonHref(latest.id)}>{latest.data.title}</a>
+          </p>
+          <p class="muted">{latest.data.description}</p>
+        </div>
+      )
+    }
+    {
+      next && (
+        <div class="card">
+          <h3>Coming next</h3>
+          <p>
+            <span class="muted">#{next.number}</span> {next.title}
+          </p>
+          <p class="muted">{next.goal}</p>
+        </div>
+      )
+    }
+  </section>
+
+  <p><a href={`${base}/lessons/`}>Browse all lessons</a> · <a href={`${base}/roadmap/`}>See the full roadmap</a></p>
+</Base>
+
+<style>
+  .hero { margin-bottom: 2rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .card h3 { margin-top: 0; font-size: 1rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+</style>
