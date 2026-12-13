@@ -1,0 +1,11 @@
+/* TypeScript blue as the accent colour. */
+:root {
+  --sl-color-accent-low: #0f2340;
+  --sl-color-accent: #3178c6;
+  --sl-color-accent-high: #c6dcf5;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #d6e6f8;
+  --sl-color-accent: #3178c6;
+  --sl-color-accent-high: #153e6b;
+}

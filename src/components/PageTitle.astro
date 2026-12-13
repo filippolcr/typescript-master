@@ -1,0 +1,37 @@
+---
+/**
+ * Starlight PageTitle override: lesson pages get a meta line
+ * (lesson number, module, duration, TypeScript version) above the title.
+ */
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import { curriculum } from '../data/curriculum';
+
+const { data } = Astro.locals.starlightRoute.entry;
+const module = curriculum.find((m) => m.id === data.module);
+---
+
+{
+  data.number !== undefined && (
+    <p class="lesson-meta">
+      Lesson {data.number}
+      {module && <> · {module.title}</>}
+      {data.duration && <> · {data.duration} min</>}
+      {data.tsVersion && <> · TypeScript {data.tsVersion}</>}
+    </p>
+  )
+}
+<Default />
+{data.number !== undefined && data.description && <p class="lesson-lead">{data.description}</p>}
+
+<style>
+  .lesson-meta {
+    margin: 0;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .lesson-lead {
+    margin: 0.75rem 0 0;
+    font-size: var(--sl-text-lg);
+    color: var(--sl-color-gray-2);
+  }
+</style>

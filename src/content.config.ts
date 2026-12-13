@@ -1,25 +1,32 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { docsLoader } from '@astrojs/starlight/loaders';
+import { docsSchema } from '@astrojs/starlight/schema';
 import { curriculum } from './data/curriculum';
 
 const moduleIds = curriculum.map((m) => m.id) as [string, ...string[]];
 
-const lessons = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/lessons' }),
-  schema: z.object({
-    title: z.string(),
-    /** Must match the lesson number in src/data/curriculum.ts. */
-    number: z.number().int().positive(),
-    module: z.enum(moduleIds),
-    description: z.string(),
-    publishedAt: z.coerce.date(),
-    /** Estimated minutes to read and do the exercises. */
-    duration: z.number().int().positive(),
-    tags: z.array(z.string()).default([]),
-    /** TypeScript version the examples were checked against. */
-    tsVersion: z.string().optional(),
+/**
+ * Every page of the site lives in src/content/docs. Lessons are the files in
+ * src/content/docs/lessons/ and carry the extra fields below. They are optional
+ * here because non-lesson pages (home, roadmap) don't have them; for lesson files
+ * `npm run check:curriculum` makes them required.
+ */
+const docs = defineCollection({
+  loader: docsLoader(),
+  schema: docsSchema({
+    extend: z.object({
+      /** Must match the lesson number in src/data/curriculum.ts. */
+      number: z.number().int().positive().optional(),
+      module: z.enum(moduleIds).optional(),
+      publishedAt: z.coerce.date().optional(),
+      /** Estimated minutes to read and do the exercises. */
+      duration: z.number().int().positive().optional(),
+      tags: z.array(z.string()).default([]),
+      /** TypeScript version the examples were checked against. */
+      tsVersion: z.string().optional(),
+    }),
   }),
 });
 
-export const collections = { lessons };
+export const collections = { docs };

@@ -1,12 +1,12 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { allLessons, curriculum, lessonId } from '../data/curriculum';
+import { allLessons, curriculum, lessonId } from './data/curriculum';
 
-export type Lesson = CollectionEntry<'lessons'>;
+export type Lesson = CollectionEntry<'docs'>;
 
-/** Published lessons, ordered by lesson number. */
+/** Published lessons (files in src/content/docs/lessons/), ordered by number. */
 export async function getPublishedLessons(): Promise<Lesson[]> {
-  const lessons = await getCollection('lessons');
-  return lessons.sort((a, b) => a.data.number - b.data.number);
+  const docs = await getCollection('docs', (e) => e.id.startsWith('lessons/'));
+  return docs.sort((a, b) => (a.data.number ?? 0) - (b.data.number ?? 0));
 }
 
 export function lessonHref(id: string): string {
@@ -16,7 +16,7 @@ export function lessonHref(id: string): string {
 
 /** The curriculum annotated with which lessons are already published. */
 export async function getRoadmap() {
-  const published = new Set((await getPublishedLessons()).map((l) => l.id));
+  const published = new Set((await getPublishedLessons()).map((l) => l.id.replace(/^lessons\//, '')));
   return curriculum.map((module) => ({
     ...module,
     lessons: module.lessons.map((l) => {

@@ -3,6 +3,11 @@
 Every lesson is one Markdown file plus one exercises folder, shipped in its own pull request.
 This guide is the contract for both humans and the daily lesson job.
 
+The site is built with [Starlight](https://starlight.astro.build) (an Astro docs theme). A lesson PR only
+adds Markdown and exercise files: **never touch layout code, `astro.config.mjs` or the sidebar.** The sidebar,
+previous/next links, search index, roadmap and home page all update themselves from the new file and
+`src/data/curriculum.ts`.
+
 ## Picking the next lesson
 
 ```bash
@@ -18,7 +23,7 @@ in any order. Never change the curriculum numbering in a lesson PR.
 
 | Path | Purpose |
 | --- | --- |
-| `src/content/lessons/<NNN>-<slug>.md` | The lesson |
+| `src/content/docs/lessons/<NNN>-<slug>.md` | The lesson (plain `.md`, not `.mdx`). Served at `/lessons/<NNN>-<slug>/` |
 | `exercises/<NNN>-<slug>/exercise.ts` | Starter file with `TODO`s (expected to have type errors until solved) |
 | `exercises/<NNN>-<slug>/solution.ts` | Reference solution. Must type-check and run cleanly with `node` |
 
@@ -37,6 +42,13 @@ tsVersion: '<major.minor of TypeScript the examples were checked with>'
 ---
 ```
 
+All eight fields are required for lessons (`npm run check:curriculum` enforces it). Notes:
+
+- `title` and `description` are rendered by the site as the page `<h1>` and meta description, so the body
+  must **not** start with a `#` heading. Start straight with `## Why this matters`.
+- Tags are YAML: quote values that YAML would otherwise parse as something else, e.g. `'null'`, `'true'`, `'7.0'`.
+- Do not add a `sidebar` field; the sidebar label (`<N>. <title>`) comes from the curriculum.
+
 ## Required sections (in this order, as `##` headings)
 
 1. **Why this matters**: the problem this concept solves, plus a bullet list "By the end of this lesson you will be able to".
@@ -50,6 +62,17 @@ tsVersion: '<major.minor of TypeScript the examples were checked with>'
 
 End with a one-line teaser for the next lesson in the curriculum.
 
+## Markdown features
+
+Plain GitHub-flavoured Markdown, plus:
+
+- Code blocks are rendered by Expressive Code. Add a file name with ` ```ts title="cart.ts" `, and mark lines
+  with ` ```ts {3-4} `. Keep error comments in the code (`//  ~~~ Error message`), not as line markers.
+- Callouts use Starlight asides: `:::note`, `:::tip`, `:::caution`, `:::danger`, closed with `:::`.
+- Collapsible blocks use raw `<details><summary>…</summary> … </details>` with blank lines around the content.
+- Link to exercise files with absolute GitHub URLs (`https://github.com/filippolcr/typescript-master/tree/main/exercises/<NNN>-<slug>`).
+  Link to other lessons with a relative path, e.g. `[lesson 2](../002-primitives-and-inference/)`.
+
 ## Quality bar
 
 - Assume the reader has finished every previous lesson, and nothing after it. Do not use a concept before the lesson that teaches it (or flag it explicitly as a preview).
@@ -61,8 +84,8 @@ End with a one-line teaser for the next lesson in the curriculum.
 ## Checks before opening the PR
 
 ```bash
-npm run check   # astro check + solutions type-check + curriculum consistency
-npm run build
+npm run check   # astro check + solutions type-check + curriculum and frontmatter consistency
+npm run build   # must list the new /lessons/<NNN>-<slug>/ route
 node exercises/<NNN>-<slug>/solution.ts
 ```
 
