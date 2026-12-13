@@ -4,7 +4,7 @@
  * This file is the single source of truth for the roadmap. The site renders it,
  * and the daily lesson job reads it to decide which lesson to write next:
  * the next lesson is the lowest-numbered entry that has no file in
- * `src/content/lessons/`.
+ * `src/content/docs/lessons/`.
  *
  * Lesson files are named `<NNN>-<slug>.md`, e.g. `001-why-typescript.md`.
  */

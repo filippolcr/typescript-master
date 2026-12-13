@@ -1,6 +1,6 @@
 /**
  * Validates that the curriculum is well-formed and that every lesson file in
- * src/content/lessons matches a curriculum entry (number + slug + module).
+ * src/content/docs/lessons matches a curriculum entry (number + slug + module).
  *
  * Run with: npm run check:curriculum
  */
@@ -19,7 +19,7 @@ for (const l of allLessons) {
   slugs.add(l.slug);
 }
 
-const lessonsDir = 'src/content/lessons';
+const lessonsDir = 'src/content/docs/lessons';
 const byId = new Map(allLessons.map((l) => [lessonId(l), l]));
 const files = readdirSync(lessonsDir).filter((f) => f.endsWith('.md'));
 
@@ -33,6 +33,11 @@ for (const file of files) {
   const src = readFileSync(join(lessonsDir, file), 'utf8');
   const num = /^number:\s*(\d+)/m.exec(src)?.[1];
   const mod = /^module:\s*['"]?([\w-]+)/m.exec(src)?.[1];
+  // The site schema keeps these optional (non-lesson pages share it), so require them here.
+  const frontmatter = /^---\n([\s\S]*?)\n---/.exec(src)?.[1] ?? '';
+  for (const field of ['title', 'number', 'module', 'description', 'publishedAt', 'duration', 'tags', 'tsVersion']) {
+    if (!new RegExp(`^${field}:`, 'm').test(frontmatter)) errors.push(`${file}: missing frontmatter field "${field}"`);
+  }
   if (Number(num) !== planned.number) errors.push(`${file}: frontmatter number ${num} != ${planned.number}`);
   if (mod !== planned.moduleId) errors.push(`${file}: frontmatter module ${mod} != ${planned.moduleId}`);
   const exerciseDir = join('exercises', id);

@@ -1,0 +1,41 @@
+---
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import { getPublishedLessons, lessonHref, totalLessons } from '../lib';
+import { allLessons, lessonId } from '../data/curriculum';
+
+const published = await getPublishedLessons();
+const latest = published.at(-1);
+const publishedIds = new Set(published.map((l) => l.id.replace(/^lessons\//, '')));
+const next = allLessons.find((l) => !publishedIds.has(lessonId(l)));
+const pct = Math.round((published.length / totalLessons) * 100);
+---
+
+<CardGrid>
+  <Card title="Progress" icon="rocket">
+    <p><strong>{published.length}</strong> of {totalLessons} lessons published</p>
+    <div class="progress"><div style={`width:${pct}%`}></div></div>
+  </Card>
+  {
+    latest && (
+      <Card title="Latest lesson" icon="open-book">
+        <p>
+          #{latest.data.number} <a href={lessonHref(latest.id.replace(/^lessons\//, ''))}>{latest.data.title}</a>
+        </p>
+        <p>{latest.data.description}</p>
+      </Card>
+    )
+  }
+  {
+    next && (
+      <Card title="Coming next" icon="forward-slash">
+        <p>#{next.number} {next.title}</p>
+        <p>{next.goal}</p>
+      </Card>
+    )
+  }
+</CardGrid>
+
+<style>
+  .progress { height: 0.5rem; border-radius: 999px; background: var(--sl-color-gray-5); overflow: hidden; }
+  .progress > div { height: 100%; background: var(--sl-color-accent); }
+</style>

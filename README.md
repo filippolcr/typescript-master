@@ -2,12 +2,16 @@
 
 A personal course to go from TypeScript fundamentals to type-level programming mastery.
 A new lesson is written every morning and arrives as a pull request: review it, do the exercises, merge it.
+The site is built with [Astro Starlight](https://starlight.astro.build): sidebar, full-text search, dark mode
+and a per-lesson table of contents come for free, and the sidebar fills itself from the lessons folder.
 
 ## Structure
 
 ```
 src/data/curriculum.ts        # the roadmap (56 lessons, 7 modules)
-src/content/lessons/*.md      # published lessons
+src/content/docs/lessons/*.md # published lessons (Starlight pages)
+src/content/docs/*.mdx        # home and roadmap pages
+src/components/               # roadmap, progress and lesson-title components
 exercises/<lesson>/           # exercise.ts (starter) + solution.ts
 exercises/_lib/assert.ts      # Expect<Equal<...>> and check() helpers
 docs/LESSON_GUIDE.md          # the format every lesson follows
